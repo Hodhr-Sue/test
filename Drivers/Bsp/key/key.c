@@ -8,6 +8,8 @@
 
 #include "key.h"
 
+int8_t RC_data[5];
+
 #include "./core/core_delay.h"
 
 /**

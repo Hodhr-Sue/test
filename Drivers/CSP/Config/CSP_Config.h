@@ -91,7 +91,7 @@
 #endif  /* USART1_RTS_ID */
 
 //   <e> Enable USART1 Interrupt
-#define USART1_IT_ENABLE 0
+#define USART1_IT_ENABLE 1
 
 #if USART1_IT_ENABLE
 
@@ -106,7 +106,7 @@
 #endif /* USART1_IT_ENABLE */
 
 //   <e> Enable USART1 DMA RX
-#define USART1_RX_DMA             0
+#define USART1_RX_DMA             1
 
 #if USART1_RX_DMA
 
@@ -135,11 +135,11 @@
 
 //     <o> DMA RX Interrupt Priority <0-15>
 //     <i>  The Interrupt Priority of DMA Rx
-#define USART1_RX_DMA_IT_PRIORITY 2
+#define USART1_RX_DMA_IT_PRIORITY 7
 
 //     <o> DMA RX Interrupt SubPriority <0-15>
 //     <i>  The Interrupt SubPriority of DMA Rx
-#define USART1_RX_DMA_IT_SUB      2
+#define USART1_RX_DMA_IT_SUB      0
 
 //     <o> The size of Receive buf [byte]
 //     <i>  Using FIFO and Buf to implement high reliable UART Receive
@@ -154,7 +154,7 @@
 #endif  /* USART1_RX_DMA */
 
 //   <e> Enable USART1 DMA TX
-#define USART1_TX_DMA             0
+#define USART1_TX_DMA             1
 
 #if USART1_TX_DMA
 
@@ -183,11 +183,11 @@
 
 //     <o> DMA TX Interrupt Priority <0-15>
 //     <i>  The Interrupt Priority of DMA Rx
-#define USART1_TX_DMA_IT_PRIORITY 2
+#define USART1_TX_DMA_IT_PRIORITY 7
 
 //     <o> DMA TX Interrupt SubPriority <0-15>
 //     <i>  The Interrupt SubPriority of DMA Rx
-#define USART1_TX_DMA_IT_SUB      2
+#define USART1_TX_DMA_IT_SUB      0
 
 //     <o> The size of transmit buf [byte]
 //     <i>  Write data to Send buf, and sending with thread safety
@@ -390,13 +390,13 @@
 
 // <e> USART3 (Universal asynchronous receiver transmitter)
 
-#define USART3_ENABLE 0 
+#define USART3_ENABLE 1
 
 #if USART3_ENABLE
 
 //   <o> USART3_TX Pin
 //       <0=>Not Used <1=>PB10 <2=>PC10 <3=>PD8 
-#define USART3_TX_ID 0
+#define USART3_TX_ID 1
 
 #if (USART3_TX_ID == 0)
 #define USART3_TX 0
@@ -418,7 +418,7 @@
 
 //   <o> USART3_RX Pin
 //       <0=>Not Used <1=>PB11 <2=>PC5 <3=>PC11 <4=>PD9 
-#define USART3_RX_ID 0
+#define USART3_RX_ID 1
 
 #if (USART3_RX_ID == 0)
 #define USART3_RX 0
@@ -479,7 +479,7 @@
 #endif  /* USART3_RTS_ID */
 
 //   <e> Enable USART3 Interrupt
-#define USART3_IT_ENABLE 0
+#define USART3_IT_ENABLE 1
 
 #if USART3_IT_ENABLE
 
@@ -494,7 +494,7 @@
 #endif /* USART3_IT_ENABLE */
 
 //   <e> Enable USART3 DMA RX
-#define USART3_RX_DMA             0
+#define USART3_RX_DMA             1
 
 #if USART3_RX_DMA
 
@@ -523,7 +523,7 @@
 
 //     <o> DMA RX Interrupt Priority <0-15>
 //     <i>  The Interrupt Priority of DMA Rx
-#define USART3_RX_DMA_IT_PRIORITY 2
+#define USART3_RX_DMA_IT_PRIORITY 8
 
 //     <o> DMA RX Interrupt SubPriority <0-15>
 //     <i>  The Interrupt SubPriority of DMA Rx
@@ -542,7 +542,7 @@
 #endif  /* USART3_RX_DMA */
 
 //   <e> Enable USART3 DMA TX
-#define USART3_TX_DMA             0
+#define USART3_TX_DMA             1
 
 #if USART3_TX_DMA
 
@@ -571,7 +571,7 @@
 
 //     <o> DMA TX Interrupt Priority <0-15>
 //     <i>  The Interrupt Priority of DMA Rx
-#define USART3_TX_DMA_IT_PRIORITY 2
+#define USART3_TX_DMA_IT_PRIORITY 9
 
 //     <o> DMA TX Interrupt SubPriority <0-15>
 //     <i>  The Interrupt SubPriority of DMA Rx
@@ -3990,7 +3990,7 @@
 // </e>
 
 // <e> CAN1 (Controller Area Network)
-#define CAN1_ENABLE  0
+#define CAN1_ENABLE  1
 
 #if CAN1_ENABLE
 
@@ -4071,13 +4071,13 @@
 #endif /* CAN1_SCE_IT_ENABLE */
 
 //   <e> Enable CAN1 RX0 Interrupt
-#define CAN1_RX0_IT_ENABLE 0
+#define CAN1_RX0_IT_ENABLE 1
 
 #if CAN1_RX0_IT_ENABLE
 
 //   <o> CAN1 RX0 Interrupt Priority <0-15>
 //   <i> The Interrupt Priority of CAN1 RX0
-#define CAN1_RX0_IT_PRIORITY        2
+#define CAN1_RX0_IT_PRIORITY        4
 //   <o> CAN1 RX0 Interrupt SubPriority <0-15>
 //   <i> The Interrupt SubPriority of CAN1 RX0
 #define CAN1_RX0_IT_SUB             3

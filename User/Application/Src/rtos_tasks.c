@@ -11,14 +11,19 @@
 static TaskHandle_t start_task_handle;
 void start_task(void *pvParameters);
 
-static TaskHandle_t task1_handle;
-void task1(void *pvParameters);
+static TaskHandle_t LED_handle;
+void LED(void *pvParameters);
 
-static TaskHandle_t task2_handle;
-void task2(void *pvParameters);
+static TaskHandle_t UART_handle;
+void UART(void *pvParameters);
 
-static TaskHandle_t task3_handle;
-void task3(void *pvParameters);
+static TaskHandle_t KEY_handle;
+void KEY(void *pvParameters);
+
+#if USE_GM6020
+static TaskHandle_t GM6020_handle;
+void GM6020_Task(void *pvParameters);
+#endif
 
 /*****************************************************************************/
 
@@ -40,20 +45,24 @@ void start_task(void *pvParameters) {
     UNUSED(pvParameters);
     taskENTER_CRITICAL();
 
-    xTaskCreate(task1, "task1", 128, NULL, 2, &task1_handle);
-    xTaskCreate(task2, "task2", 128, NULL, 2, &task2_handle);
-    xTaskCreate(task3, "task3", 128, NULL, 2, &task3_handle);
+    xTaskCreate(LED, "LED", 128, NULL, 2, &LED_handle);
+    xTaskCreate(UART, "UART", 128, NULL, 2, &UART_handle);
+    xTaskCreate(KEY, "KEY", 128, NULL, 2, &KEY_handle);
+
+#if USE_GM6020
+    xTaskCreate(GM6020_Task, "GM6020", 256, NULL, 2, &GM6020_handle);
+#endif
 
     vTaskDelete(start_task_handle);
     taskEXIT_CRITICAL();
 }
 
 /**
- * @brief Task1: Blink.
+ * @brief LED: Blink.
  *
  * @param pvParameters Start parameters.
  */
-void task1(void *pvParameters) {
+void LED(void *pvParameters) {
     UNUSED(pvParameters);
 
     LED0_OFF();
@@ -66,27 +75,87 @@ void task1(void *pvParameters) {
     }
 }
 
+bool mode = 0;
 /**
- * @brief Task2: print running time.
+ * @brief UART: 串口调试任务
  *
  * @param pvParameters Start parameters.
  */
-void task2(void *pvParameters) {
+void UART(void *pvParameters) {
     UNUSED(pvParameters);
 
     while (1) {
-        printf("STM32F4xx FreeRTOS project template. Running time: %u ms. \n",
-               xTaskGetTickCount());
-        vTaskDelay(1000);
+        char cmd[20];
+        float value = 0;
+#if USE_DAMIAO
+
+#endif
+
+        if (uart_scanf(&usart1_handle, "%s %f", cmd, &value)) {
+
+            //---------------------speed--------------------
+            if (!strcmp(cmd, "speed")) {
+                target_speed = (uint16_t)value;
+                printf("speed -> " GREEN "%d\r\n" RESET, target_speed);
+
+                //---------------------angle--------------------
+            } else if (!strcmp(cmd, "angle")) {
+                if ((uint16_t)value > 360 || (int16_t)value < 0) {
+                    printf(RED "Error: " RESET "bad parameters\r\n");
+                }
+                // target_angle = ((uint16_t)value); //*8191/360;
+                target_angle = value;
+                printf("angle -> " GREEN "%d\r\n" RESET, target_angle);
+
+                //---------------------- P ---------------------
+            } else if (!strcmp(cmd, "P")) {
+                if (mode == 0) {
+                    speed_pid.kp = value;
+                    printf("speed: ");
+                    printf(RED BOLD "\r\n P" RESET "->%f", value);
+                } else {
+                    angle_pid.kp = value;
+                    printf("angle: ");
+                    printf(BLUE BOLD "\r\n P" RESET "->%f", value);
+                }
+
+                //---------------------- I ---------------------
+            } else if (!strcmp(cmd, "I")) {
+                if (mode == 0) {
+                    speed_pid.ki = value;
+                    printf("speed: ");
+                    printf(RED BOLD "\r\n I" RESET "->%f", value);
+                } else {
+                    angle_pid.ki = value;
+                    printf("angle: ");
+                    printf(BLUE BOLD "\r\n I" RESET "->%f", value);
+                }
+
+                //---------------------- D ---------------------
+            } else if (!strcmp(cmd, "D")) {
+                if (mode == 0) {
+                    speed_pid.kd = value;
+                    printf("speed: ");
+                    printf(RED BOLD "\r\n D" RESET "->%f", value);
+                } else {
+                    angle_pid.kd = value;
+                    printf("angle: ");
+                    printf(BLUE BOLD "\r\n D" RESET "->%f", value);
+                }
+            } else {
+                printf(RED "error input" RESET);
+            }
+        }
+        vTaskDelay(1);
     }
 }
 
 /**
- * @brief Task3: Scan the key and print which key pressed.
+ * @brief KEY: Scan the key and print which key pressed.
  *
  * @param pvParameters Start parameters.
  */
-void task3(void *pvParameters) {
+void KEY(void *pvParameters) {
     UNUSED(pvParameters);
 
     key_press_t key = KEY_NO_PRESS;
@@ -99,7 +168,13 @@ void task3(void *pvParameters) {
             } break;
 
             case KEY0_PRESS: {
-                printf("KEY0 Pressed. \n");
+                if (mode == 0) {
+                    printf("mode --> " RED "angle\r\n" RESET);
+                    mode = 1;
+                } else if (mode == 1) {
+                    printf("mode --> " GREEN "speed\r\n" RESET);
+                    mode = 0;
+                }
             } break;
 
             case KEY1_PRESS: {
@@ -117,6 +192,60 @@ void task3(void *pvParameters) {
         vTaskDelay(10);
     }
 }
+
+#if USE_GM6020 //--------------------------------------------GM6020------------------------------------------------
+/**
+ * @brief GM6020电机驱动
+ * 
+ * @param pvParameters 
+ */
+void GM6020_Task(void *pvParameters) {
+    UNUSED(pvParameters);
+    //pid_reset(&GM6020_speed_pid, 0, 0, 0);
+    pid_reset(&GM6020_angle_pid, 0, 0, 0);
+    while (1) {
+        static uint8_t speed_pid_reset = 0;
+        if (mode == 0) {
+            if (target_speed > 300) {
+                target_speed = 300;
+            }
+            if (target_speed < -300) {
+                target_speed = -300;
+            } //限速
+
+            int16_t res =
+                lroundf(pid_calc(&speed_pid, target_speed, GM6020.speed_rpm));
+            dji_gm6020_voltage_control(can1_selected, DJI_GM6020_VOLTAGE_GROUP1,
+                                       res, 0, 0, 0);
+        }
+        if (mode == 1) {
+            if (speed_pid_reset == 1) {
+                speed_pid_reset = 0;
+                speed_pid.err[0] = 0;
+                speed_pid.err[1] = 0;
+                speed_pid.err[2] = 0;
+                //复用速度环pid,复位中间参数
+
+                angle_pid.err[0] = 0;
+                angle_pid.err[1] = 0;
+                angle_pid.err[2] = 0;
+                angle_pid.iout = 0;
+
+                target_angle = GM6020.angle; // 设置为当前位置，避免突变
+            }
+            float speed_res =
+                pid_calc(&angle_pid, target_angle, GM6020.rotor_degree);
+            float angle_res = pid_calc(&speed_pid, speed_res, GM6020.speed_rpm);
+            dji_gm6020_voltage_control(can1_selected, DJI_GM6020_VOLTAGE_GROUP1,
+                                       (uint16_t)angle_res, 0, 0, 0);
+        }
+        vTaskDelay(1);
+    }
+}
+/// @details long lroundf(float /*x*/)
+///          浮点数转整形函数，防止编译器：
+///          warning: cast from function call of type 'float' to non-matching type 'int16_t' (aka 'short') [-Wbad-function-cast]
+#endif //----------------------------------------------------------------------------------------------------------
 
 #ifdef configASSERT
 /**

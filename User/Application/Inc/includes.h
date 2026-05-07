@@ -18,7 +18,11 @@ extern "C" {
 #include "FreeRTOS.h"
 #include "task.h"
 
+#include "color.h"
+
 #include <stdio.h>
+#include <string.h>
+#include <math.h>
 
 void freertos_start(void);
 

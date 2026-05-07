@@ -41,6 +41,29 @@ typedef enum {
 void key_init(void);
 key_press_t key_scan(uint8_t scan_continous);
 
+extern int8_t RC_data[5];
+
+/// @brief RC_key
+typedef enum RC_KEY_VALUE {
+    key_none = 0,
+    key1,
+    key2,
+    key3,
+    key4,
+    key5,
+    key6,
+    key7,
+    key8,
+    key9,
+    key10,
+    key11,
+    key12,
+    key13,
+    key14,
+    key15,
+    key16
+} RC_key_value;
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
