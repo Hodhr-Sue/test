@@ -75,7 +75,7 @@ void LED(void *pvParameters) {
     }
 }
 
-bool mode = 0;
+_Bool mode = 0;
 /**
  * @brief UART: 串口调试任务
  *
@@ -85,13 +85,24 @@ void UART(void *pvParameters) {
     UNUSED(pvParameters);
 
     while (1) {
-        char cmd[20];
+        char cmd[40];
         float value = 0;
 #if USE_DAMIAO
-
+    if (uart_scanf(&usart1_handle, "%s", cmd)) {
+        char *p_beginning = strchr(cmd, '[');
+        char is_long_enough[40] = "0";
+        strcpy(is_long_enough, p_beginning);
+        if (strlen(is_long_enough) > 3) {
+            char *p_LX = strchr(cmd, ',');
+            p_LX -= 2;
+            int8_t LX_val = *(p_LX - '0') * 10 + *(p_LX + 1 - '0');
+            float target_rpm = (float) LX_val * MAX_RPM / 100;
+            dm_speed_ctrl(&DM_J4310_t, target_rpm);
+        }
+    }        
 #endif
 
-        if (uart_scanf(&usart1_handle, "%s %f", cmd, &value)) {
+        /*if (uart_scanf(&usart1_handle, "%s %f", cmd, &value)) {
 
             //---------------------speed--------------------
             if (!strcmp(cmd, "speed")) {
@@ -103,8 +114,8 @@ void UART(void *pvParameters) {
                 if ((uint16_t)value > 360 || (int16_t)value < 0) {
                     printf(RED "Error: " RESET "bad parameters\r\n");
                 }
-                // target_angle = ((uint16_t)value); //*8191/360;
-                target_angle = value;
+                target_angle = ((uint16_t)value)*8191/360;
+                // target_angle = value;
                 printf("angle -> " GREEN "%d\r\n" RESET, target_angle);
 
                 //---------------------- P ---------------------
@@ -145,7 +156,7 @@ void UART(void *pvParameters) {
             } else {
                 printf(RED "error input" RESET);
             }
-        }
+        }*/
         vTaskDelay(1);
     }
 }
@@ -234,8 +245,8 @@ void GM6020_Task(void *pvParameters) {
                 target_angle = GM6020.angle; // 设置为当前位置，避免突变
             }
             float speed_res =
-                pid_calc(&angle_pid, target_angle, GM6020.rotor_degree);
-            float angle_res = pid_calc(&speed_pid, speed_res, GM6020.speed_rpm);
+                pid_calc(&angle_pid, target_angle, GM6020.total_angle);
+            float angle_res = pid_calc(&speed_pid, speed_res, GM6020.total_angle);
             dji_gm6020_voltage_control(can1_selected, DJI_GM6020_VOLTAGE_GROUP1,
                                        (uint16_t)angle_res, 0, 0, 0);
         }

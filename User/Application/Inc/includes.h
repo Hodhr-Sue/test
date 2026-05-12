@@ -17,6 +17,7 @@ extern "C" {
 
 #include "FreeRTOS.h"
 #include "task.h"
+#include "Damiao-Motor/damiao.h"
 
 #include "color.h"
 
@@ -25,6 +26,8 @@ extern "C" {
 #include <math.h>
 
 void freertos_start(void);
+
+extern dm_handle_t DM_J4310_t;
 
 #ifdef __cplusplus
 }

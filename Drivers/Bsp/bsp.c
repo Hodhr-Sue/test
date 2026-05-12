@@ -15,9 +15,8 @@ dji_motor_handle_t GM6020;
 pid_t GM6020_speed_pid;
 pid_t GM6020_angle_pid;
 uint16_t GM6020_target_angle;
-int16_t  GM6020_target_speed;
+int16_t GM6020_target_speed;
 #endif
-
 
 #if USE_DAMIAO
 dm_handle_t DM_J4310_t;
@@ -36,10 +35,18 @@ void bsp_init(void) {
     led_init();
     key_init();
 
+#if USE_DAMIAO
+    int state = 0;
+    state = can_list_add_can(can1_selected, 4, 0);
+    state = can1_init(1000, 350);
+    state = dm_motor_init(&DM_J4310_t, 0x01, 0x01, DM_MODE_SPEED, DM_J4310,
+                          360.0f, 100.0f, 100.0f, can1_selected);
+#endif
+
 #if USE_GM6020
 
     uint16_t GM6020_target_angle;
-    int16_t  GM6020_target_speed;
+    int16_t GM6020_target_speed;
 
     int state = 0;
     state = can_list_add_can(can1_selected, 4, 0);
@@ -49,12 +56,14 @@ void bsp_init(void) {
     state = dji_motor_init(&GM6020, DJI_GM6020, CAN_GM6020_ID1, can1_selected);
     printf("dji_motor_init: %d\r\n", state);
 
-    pid_init(&GM6020_speed_pid, 25000, 20000, 0, 20000, DELTA_PID, 5.0, 0.1, 0.4);
-    pid_init(&GM6020_angle_pid, 1000, 400, 1, 1000, POSITION_PID, 3.0, 0.0, 0.1);
+    pid_init(&GM6020_speed_pid, 25000, 20000, 0, 20000, DELTA_PID, 5.0, 0.1,
+             0.4);
+    pid_init(&GM6020_angle_pid, 1000, 400, 1, 1000, POSITION_PID, 3.0, 0.0,
+             0.1);
 #endif
 
 #if USE_DAMIAO
-    
+
 #endif
 }
 

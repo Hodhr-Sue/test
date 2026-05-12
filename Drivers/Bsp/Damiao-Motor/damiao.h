@@ -39,6 +39,7 @@ typedef enum {
 #define DM_KP_MAX 500.0f
 #define DM_KD_MIN 0.0f
 #define DM_KD_MAX 5.0f
+#define MAX_RPM 200.0f
 
 /**
  * @brief 故障信息

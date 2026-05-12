@@ -22,8 +22,8 @@ extern "C" {
 #include "can_list/can_list.h"
 #include "pid/pid.h"
 
-#define USE_GM6020 1
-#define USE_DAMIAO 0
+#define USE_GM6020 0
+#define USE_DAMIAO 1
 
 #if USE_GM6020
 #include "dji_bldc_motor/dji_bldc_motor.h"
