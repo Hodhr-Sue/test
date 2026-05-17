@@ -41,6 +41,7 @@ void bsp_init(void) {
     state = can1_init(1000, 350);
     state = dm_motor_init(&DM_J4310_t, 0x01, 0x01, DM_MODE_SPEED, DM_J4310,
                           360.0f, 100.0f, 100.0f, can1_selected);
+    dm_motor_enable(&DM_J4310_t);
 #endif
 
 #if USE_GM6020

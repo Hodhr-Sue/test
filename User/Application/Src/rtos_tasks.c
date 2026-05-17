@@ -77,13 +77,14 @@ void LED(void *pvParameters) {
 
 _Bool mode = 0;
 /**
- * @brief UART: 串口调试任务
+ * @brief UART: 串口调试任务  被改为接收遥控器信号并发送
  *
  * @param pvParameters Start parameters.
  */
 void UART(void *pvParameters) {
     UNUSED(pvParameters);
 
+    dm_motor_enable(&DM_J4310_t);
     while (1) {
         char cmd[40];
         float value = 0;
@@ -92,12 +93,13 @@ void UART(void *pvParameters) {
         char *p_beginning = strchr(cmd, '[');
         char is_long_enough[40] = "0";
         strcpy(is_long_enough, p_beginning);
-        if (strlen(is_long_enough) > 3) {
+        if (strlen(is_long_enough) > 4) {
             char *p_LX = strchr(cmd, ',');
             p_LX -= 2;
-            int8_t LX_val = *(p_LX - '0') * 10 + *(p_LX + 1 - '0');
+            int8_t LX_val = (*p_LX - '0') * 10 + (*(p_LX + 1) - '0');
             float target_rpm = (float) LX_val * MAX_RPM / 100;
-            dm_speed_ctrl(&DM_J4310_t, target_rpm);
+            //dm_speed_ctrl(&DM_J4310_t, target_rpm);
+            dm_mit_ctrl(&DM_J4310_t, 0, target_rpm, 0, 0, 0);
         }
     }        
 #endif
